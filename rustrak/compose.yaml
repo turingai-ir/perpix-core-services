@@ -1,0 +1,42 @@
+x-logging: &default-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  rustrak:
+    image: rustrak/rustrak-server:latest
+    container_name: rustrak
+    mem_limit: 512m
+    cpus: "0.25"
+    logging: *default-logging
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      SESSION_SECRET_KEY: ${RUSTRAK_SESSION_SECRET_KEY:?generate one with openssl rand -hex 32}
+      # email:password, only used while the database has no users
+      CREATE_SUPERUSER: ${RUSTRAK_CREATE_SUPERUSER:-}
+      # Host written into the DSNs and alert links
+      PUBLIC_URL: ${RUSTRAK_PUBLIC_URL:-https://rustrak.perpixai.ir}
+      SSL_PROXY: "true"
+      RUSTRAK_TELEMETRY: "off"
+    volumes:
+      - rustrak_data:/data
+    healthcheck:
+      test: ["CMD", "/app/rustrak", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+    stop_grace_period: 30s
+    networks:
+      - perpix
+
+volumes:
+  rustrak_data:
+
+networks:
+  perpix:
+    external: true

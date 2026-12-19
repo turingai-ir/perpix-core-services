@@ -47,3 +47,6 @@ http://cheetoz-namaki-admin.perpixai.ir {
 
 
 
+http://rustrak.perpixai.ir, http://rustrak.perpixai.com {
+    reverse_proxy http://rustrak:8080
+}
