@@ -19,7 +19,26 @@ http://cdn.perpixai.com {
 }
 
 http://api.perpixai.ir {
+    # The gateway reaches core-api over the internal network; this path is never public.
+    @internal path /internal/*
+    respond @internal 404
+
     reverse_proxy http://perpix-api:8000
+}
+
+# LLM gateway (core-api compose profile `llm-gateway`). Answers stream for up to 15 minutes.
+http://llm.perpixai.ir {
+    request_body {
+        max_size 10MB
+    }
+
+    reverse_proxy http://perpix-gateway:8090 {
+        flush_interval -1
+        transport http {
+            read_timeout 920s
+            write_timeout 920s
+        }
+    }
 }
 
 
